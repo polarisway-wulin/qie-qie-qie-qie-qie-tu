@@ -3251,15 +3251,7 @@ els.fileInput.addEventListener("change", (event) => {
   event.target.value = "";
 });
 
-els.folderBtn.addEventListener("click", (event) => {
-  event.stopPropagation();
-  els.folderInput.click();
-});
-
-els.folderInput.addEventListener("change", (event) => {
-  loadFiles(event.target.files);
-  event.target.value = "";
-});
+bindFolderImport(els.folderBtn, els.folderInput, isImageFile, loadFiles);
 
 ["dragenter", "dragover"].forEach((eventName) => {
   els.dropZone.addEventListener(eventName, (event) => {
