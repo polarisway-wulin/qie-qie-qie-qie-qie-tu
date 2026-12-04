@@ -1552,27 +1552,12 @@ function prepareSafeSliceOutputs(boxes, arrows, padding, imageWidth, imageHeight
     const extraY = Math.round((outputHeight - box.h) / 2);
     const drawOffsetX = box.drawOffsetX + extraX;
     const drawOffsetY = box.drawOffsetY + extraY;
-    const redactions = arrows
-      .filter((arrow) => (
-        box.sourceX < arrow.x + arrow.w &&
-        box.sourceX + box.sourceW > arrow.x &&
-        box.sourceY < arrow.y + arrow.h &&
-        box.sourceY + box.sourceH > arrow.y
-      ))
-      .map((arrow) => ({
-        x: drawOffsetX + arrow.x - box.sourceX - 6,
-        y: drawOffsetY + arrow.y - box.sourceY - 6,
-        w: arrow.w + 12,
-        h: arrow.h + 12,
-      }));
-
     return {
       ...box,
       w: outputWidth,
       h: outputHeight,
       drawOffsetX,
       drawOffsetY,
-      redactions,
     };
   });
 }
@@ -2869,7 +2854,7 @@ function cropExistingSlice(parent, box) {
   const right = Math.min(box.x + box.w, source.drawOffsetX + source.sourceW);
   const bottom = Math.min(box.y + box.h, source.drawOffsetY + source.sourceH);
 
-  // Map the child back to the original pixels, including any padding or redactions.
+  // Map the child back to the original pixels while keeping its share of the padding.
   return {
     ...box,
     sourceX: source.sourceX + left - source.drawOffsetX,
@@ -2879,7 +2864,6 @@ function cropExistingSlice(parent, box) {
     drawOffsetX: left - box.x,
     drawOffsetY: top - box.y,
     forceWhiteCanvas: parent.forceWhiteCanvas,
-    redactions: parent.redactions?.map((area) => ({ ...area, x: area.x - box.x, y: area.y - box.y })),
   };
 }
 
@@ -2901,12 +2885,6 @@ function renderSliceCanvas(slice, format) {
     ctx.drawImage(sourceImageCanvas, sourceX, sourceY, sourceW, sourceH, drawOffsetX, drawOffsetY, sourceW, sourceH);
   }
 
-  if (slice.redactions?.length) {
-    ctx.fillStyle = "#ffffff";
-    slice.redactions.forEach((redaction) => {
-      ctx.fillRect(redaction.x, redaction.y, redaction.w, redaction.h);
-    });
-  }
   return canvas;
 }
 
